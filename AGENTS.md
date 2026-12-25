@@ -86,7 +86,7 @@ Format: `<type>/<short-name>`
 ## 7. Dependencies
 
 - The project uses **uv** with a single root `pyproject.toml` and a single `uv.lock`. There are NO per-service `requirements.txt` files.
-- Dependencies are split into dependency groups: `generator`, `consumer`, `dev`. Each service's runtime dependencies go only into its own group. Dev tools (`ruff`, `pyright`, `pytest`) go only into `dev`.
+- Dependencies are split into dependency groups: `generator`, `consumer`, `superset`, `jupyter`, `dev`. Each service's runtime dependencies go only into its own group. Dev tools (`ruff`, `pyright`, `pytest`) go only into `dev`.
 - Every dependency has version bounds (`>=x,<y`). Python version is pinned via `requires-python` in `pyproject.toml`.
 - Add dependencies with `uv add --group <group> <package>` (never edit `uv.lock` by hand). Commit `uv.lock` together with the `pyproject.toml` change.
 - Docker images install only their own group, without `dev`, from the lock file.
