@@ -1,18 +1,27 @@
 FROM python:3.13-slim
 
+# uv ставит зависимости из общего pyproject.toml и uv.lock.
+COPY --from=ghcr.io/astral-sh/uv:0.11.19 /uv /bin/uv
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
 
 WORKDIR /app
 
 RUN useradd --create-home --uid 1000 app
 
-COPY requirements.txt ./
-RUN pip install -r requirements.txt
+# Контекст сборки — корень репозитория: нужны pyproject.toml и uv.lock.
+COPY pyproject.toml uv.lock ./
 
-COPY --chown=app:app . .
+# Только группа consumer, без dev; сам проект не устанавливаем.
+RUN uv sync --frozen --no-dev --group consumer --no-install-project \
+    && rm -f /bin/uv
+
+COPY --chown=app:app consumer ./consumer
+
+ENV PATH="/app/.venv/bin:$PATH"
 
 USER app
 
